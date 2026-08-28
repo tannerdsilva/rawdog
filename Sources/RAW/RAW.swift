@@ -91,6 +91,16 @@ public func generateSecureRandomBytes(count:size_t) throws -> [UInt8] {
 	})
 }
 
+@c
+public func generateSecureRandomBytesC(buffer: UnsafeMutablePointer<UInt8>, count:size_t) {
+	guard count <= 256 else {
+		return
+	}
+	guard __craw_get_entropy_bytes(buffer, count) == 0 else {
+		return
+	}
+}
+
 public func generateSecureRandomBytes<StaticbuffType>(into memoryGuardedStaticbuff:MemoryGuarded<StaticbuffType>) throws where StaticbuffType:RAW_staticbuff {
 	guard MemoryLayout<StaticbuffType.RAW_staticbuff_storetype>.size <= 256 else {
 		throw InvalidSecureRandomBytesLengthError()
