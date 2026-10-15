@@ -100,7 +100,7 @@ let package = Package(
 			targets:["RAW_sha512"])
 	],
 	dependencies: [
-		.package(url:"https://github.com/apple/swift-syntax.git", "603.0.0"..<"604.0.0"),
+		.package(url:"https://github.com/swiftlang/swift-syntax.git", "603.0.0"..<"604.0.0"),
 		.package(url:"https://github.com/apple/swift-log.git", "1.0.0"..<"2.0.0")
 	],
 	targets: [
