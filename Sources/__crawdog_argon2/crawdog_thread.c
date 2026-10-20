@@ -1,5 +1,9 @@
 // LICENSE MIT
 // copyright (c) tanner silva 2024. all rights reserved.
+// wasip1 has no pthreads; select the vendored single-threaded path there
+#if defined(__wasi__) && !defined(__CRAWDOG_ARGON2_NO_THREADS)
+#define __CRAWDOG_ARGON2_NO_THREADS
+#endif
 #if !defined(__CRAWDOG_ARGON2_NO_THREADS)
 
 #include "crawdog_thread.h"

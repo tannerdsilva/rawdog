@@ -3,6 +3,11 @@
 #ifndef __CRAWDOG_ARGON2_THREAD_H
 #define __CRAWDOG_ARGON2_THREAD_H
 
+// wasip1 has no pthreads; select the vendored single-threaded path there
+#if defined(__wasi__) && !defined(__CRAWDOG_ARGON2_NO_THREADS)
+#define __CRAWDOG_ARGON2_NO_THREADS
+#endif
+
 #if !defined(__CRAWDOG_ARGON2_NO_THREADS)
 
 /*

@@ -8,7 +8,7 @@
 #define __set_errno(val) errno = (val)
 #endif
 
-#ifdef TEST
+#if defined(TEST) && !defined(__wasi__)
 #include <stdio.h>
 #include <unistd.h>
 #include <signal.h>
@@ -260,7 +260,7 @@ weak_alias(____crawdog_crypt_gensalt, __crawdog_crypt_gensalt)
 weak_alias(__crawdog_crypt, fcrypt)
 #endif
 
-#ifdef TEST
+#if defined(TEST) && !defined(__wasi__)
 static const char *tests[][3] = {
 	{"$2a$05$CCCCCCCCCCCCCCCCCCCCC.E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW",
 		"U*U"},

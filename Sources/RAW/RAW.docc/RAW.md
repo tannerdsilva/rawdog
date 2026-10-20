@@ -21,7 +21,8 @@ at a glance:
   `RAW_sha1`–`RAW_blake2` modules
 - secure memory utilities: ``secureZeroBytes(_:count:)`` and
   ``generateSecureRandomBytes(count:)``
-- ``MemoryGuarded`` — page-locked, zeroing storage for sensitive values
+- ``MemoryGuarded`` — page-aligned, zeroing storage for sensitive values (page locking
+  where the platform provides `mlock`; wasi has no swap and no lock)
 
 ## Topics
 

@@ -6,6 +6,9 @@ import CRAW
 /// page-aligned allocation that is locked with `mlock` and securely zeroed on release,
 /// protecting the raw bytes from being swapped to disk or left behind in freed memory.
 ///
+/// page locking is host-only. wasi ships no `mlock`/`munlock` implementations and has no
+/// swap, so on wasm the allocation is page-aligned and zeroed but cannot be pinned.
+///
 /// use ``MemoryGuarded/blank()`` to create a zeroed, locked instance, or decode an
 /// existing value directly with `init?(RAW_decode:)`.
 public final class MemoryGuarded<GuardedStaticbuffType>:@unchecked Sendable, RAW_decodable, RAW_accessible_immutable, RAW_accessible_mutable where GuardedStaticbuffType:RAW_staticbuff {
@@ -15,7 +18,13 @@ public final class MemoryGuarded<GuardedStaticbuffType>:@unchecked Sendable, RAW
 	private static func memoryPrepare() throws -> UnsafeMutableRawPointer {
 		var storePtr:UnsafeMutableRawPointer? = nil
 		
-		#if os(Linux)
+		#if os(WASI)
+		// wasi fixes its page size at 64 kib and ships no `mlock`/`munlock`
+		// implementations, so the allocation is page aligned but cannot be pinned.
+		guard posix_memalign(&storePtr, 65536, MemoryLayout<GuardedStaticbuffType.RAW_fixed_type>.size) == 0 else {
+			throw MemoryPageLockFailure()
+		}
+		#elseif os(Linux)
 		guard posix_memalign(&storePtr, CRAW.sysconf(Int32(_SC_PAGESIZE)), MemoryLayout<GuardedStaticbuffType.RAW_fixed_type>.size) == 0 else {
 			throw MemoryPageLockFailure()
 		}
@@ -25,9 +34,11 @@ public final class MemoryGuarded<GuardedStaticbuffType>:@unchecked Sendable, RAW
 		}
 		#endif
 
+		#if !os(WASI)
 		guard CRAW.mlock(storePtr, MemoryLayout<GuardedStaticbuffType.RAW_fixed_type>.size) == 0 else {
 			throw MemoryPageLockFailure()
 		}
+		#endif
 		try secureZeroBytes(storePtr!, count:MemoryLayout<GuardedStaticbuffType.RAW_fixed_type>.size)
 		return storePtr!
 	}
@@ -52,7 +63,8 @@ public final class MemoryGuarded<GuardedStaticbuffType>:@unchecked Sendable, RAW
 		self.storage = storage
 	}
 
-	/// creates a new locked, zeroed instance without any decoded content.
+	/// creates a new page-aligned, zeroed instance without any decoded content. the
+	/// allocation is locked where the platform provides `mlock` (see ``MemoryGuarded``).
 	/// - throws: a ``MemoryGuarded/MemoryPageLockFailure`` if the page-aligned
 	///   allocation, memory lock, or secure zeroing fails.
 	public static func blank() throws -> MemoryGuarded {
@@ -72,7 +84,9 @@ public final class MemoryGuarded<GuardedStaticbuffType>:@unchecked Sendable, RAW
 
 	deinit {
 		try? secureZeroBytes(storage, count:MemoryLayout<GuardedStaticbuffType.RAW_fixed_type>.size)
+		#if !os(WASI)
 		_ = CRAW.munlock(storage, MemoryLayout<GuardedStaticbuffType.RAW_fixed_type>.size)
+		#endif
 		CRAW.free(storage)
 	}
 }

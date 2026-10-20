@@ -2,6 +2,8 @@
 import Glibc
 #elseif os(macOS)
 import Darwin
+#elseif os(WASI)
+import WASILibc
 #endif
 
 /// thin Swift wrapper over the C `memcpy` that forwards to the standard library.

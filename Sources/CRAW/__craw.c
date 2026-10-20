@@ -48,6 +48,11 @@ int __craw_get_entropy_bytes(uint8_t *_Nonnull out, const size_t len) {
 	}
 	#endif
 
+	#if defined(__wasi__)
+	// wasi exposes entropy through getentropy (wasi-libc caps a single call at 256 bytes)
+	return getentropy(out, len) == 0 ? 0 : errno;
+	#endif
+
 	#if defined(__unix__) && !defined(__OpenBSD__) && !defined(__APPLE__)
 	// use /dev/urandom on other UNIX-like systems
 	int fd = open("/dev/urandom", O_RDONLY);

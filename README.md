@@ -27,7 +27,7 @@ rawdog distributes and builds its own source material (in c) for all cryptograph
 - chachapoly AEAD
 - argon2 KDF
 
-these sources come with a complete suite of tests that tested to pass on x86 and ARM, macOS and Linux. the code is also expected to handle endianness natively, although admittedly I do not have the means of verifying the 
+these sources come with a complete suite of tests that tested to pass on x86 and ARM, macOS and Linux. every product additionally builds for `wasm32-unknown-wasip1` under both the full and embedded Swift SDKs, verified by running the crypto products natively and under wasm and diffing the output byte-for-byte. the code handles endianness natively, although I do not currently have the means of verifying big-endian hosts.
 
 ### Cryptographic Attributions
 

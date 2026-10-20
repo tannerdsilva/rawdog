@@ -5,6 +5,8 @@
 import Glibc
 #elseif os(macOS)
 import Darwin
+#elseif os(WASI)
+import WASILibc
 #endif
 
 /// a type that can be compared with another instance of the same type using a fixed-size comparison.

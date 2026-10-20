@@ -1,3 +1,17 @@
+# 22.1.0
+
+- WebAssembly (WASI) support. Every product now builds for `wasm32-unknown-wasip1` under both the full and embedded Swift SDKs. This is purely additive: no API changes, and no change to the declared platforms, tools version, or dependency ranges.
+
+	- `CRAW` skips `<sys/mman.h>` on WASI (wasi-libc raises a hard `#error` without mmap emulation) and sources entropy from `getentropy`, which wasi-libc caps at 256 bytes — matching the existing limit on `generateSecureRandomBytes(count:)`.
+	- `__craw_get_system_errno` gains a real `(void)` prototype. The prototype-less declaration crashed the wasm backend pass `Add prototypes to prototypes-less functions` whenever a Swift file called it.
+	- `MemoryGuarded` allocates page-aligned, securely zeroed storage on WASI but cannot pin it: wasi-libc ships no `mlock`/`munlock` implementations and has no swap to protect against.
+	- `RAW_byte`'s `Codable` conformance moved to a `!hasFeature(Embedded)` extension, since `Codable` is unavailable in Embedded Swift. The conformance is unchanged on every non-embedded target.
+	- Argon2 selects its vendored single-threaded path on WASI via `__CRAWDOG_ARGON2_NO_THREADS`, defined in source rather than the manifest; wasip1 has no pthreads.
+	- The bcrypt benchmark shim and its corresponding test are excluded on WASI, which provides no `setitimer` even under emulation.
+	- `RAW` imports `WASILibc` where `memcpy`/`memcmp` are used, and the `Array` accessors no longer interpolate `any Error` into `fatalError` messages (unspecializable under Embedded Swift).
+
+- Verified by compiling each crypto product's test vectors natively and for wasm and diffing the output byte-for-byte, with results pinned to published vectors (FIPS 180, RFC 1321, RFC 4231, RFC 7693).
+
 # 22.0.0
 
 - `RAW_fixed_type` is now the single canonical storage typealias, generated directly by the `@RAW_staticbuff` macro. The v21 `RAW_staticbuff_storetype` name is preserved as a deprecated alias on `extension RAW_fixed` (with a rename fix-it).

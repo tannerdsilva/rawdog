@@ -64,7 +64,7 @@ void hashtest(uint32_t version, uint32_t t, uint32_t m, uint32_t p, char *pwd,
     printf("PASS\n");
 }
 
-int __crawdog_argon2testf() {
+int __crawdog_argon2testf(void) {
     int ret;
     unsigned char out[OUT_LEN];
     char const *msg;

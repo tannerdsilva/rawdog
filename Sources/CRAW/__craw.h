@@ -14,11 +14,13 @@
 #include <errno.h>
 #include <stdbool.h>
 #include "time.h"
+#ifndef __wasi__
 #include <sys/mman.h>
+#endif
 
 /// @brief a function that returns the current system errno for the process.
 /// @return the system errno
-int __craw_get_system_errno();
+int __craw_get_system_errno(void);
 
 /// @brief capture entropy from the system. maximum of 256 bytes.
 /// @return 0 on success, errno on failure.

@@ -59,6 +59,13 @@ static inline uint32_t readTSC()
     asm volatile("mrc p15, 0, %0, c9, c13, 0" : "=r" (value));
     return value;
 }
+#elif defined(__wasm__)  // WebAssembly
+#include <time.h>
+static inline uint64_t readTSC()
+{
+    // wasm exposes no cycle counter; clock() is the portable monotonic source
+    return (uint64_t)clock();
+}
 #else
 uint64_t readTSC()
 {
@@ -461,7 +468,7 @@ int dh_test()
     return rc;
 }
 
-int allTestsRelatedTo25519(int argc, char**argv)
+int allTestsRelatedTo25519(void)
 {
     int rc = 0;
 

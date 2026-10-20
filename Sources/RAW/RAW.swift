@@ -62,12 +62,18 @@ public func generateSecureRandomBytes(count:Int) throws -> [UInt8] {
 
 /// a single byte, modeled as a ``RAW_staticbuff`` type. this is the canonical example
 /// of a rawdog native type: it wraps a `UInt8` (little-endian) in one byte of storage
-/// and is `Sendable`, `Hashable`, `Comparable`, and `Codable`.
+/// and is `Sendable`, `Hashable`, `Comparable`, and (outside embedded Swift) `Codable`.
 @RAW_staticbuff(bytes:1)
 @RAW_staticbuff_fixedwidthinteger_type<UInt8>(bigEndian:false)
-public struct RAW_byte:Sendable, RAW_native, Hashable, Comparable, Equatable, Codable, CustomDebugStringConvertible {
+public struct RAW_byte:Sendable, RAW_native, Hashable, Comparable, Equatable, CustomDebugStringConvertible {
 	/// a description of the wrapped `UInt8` value.
 	public var debugDescription:String {
 		return "\(RAW_native())"
 	}
 }
+
+#if !hasFeature(Embedded)
+// `Codable` is unavailable in embedded swift, so the conformance is compiled only for
+// full-stdlib targets (including wasm).
+extension RAW_byte:Codable {}
+#endif

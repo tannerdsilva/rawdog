@@ -10,7 +10,7 @@ extension Array:RAW_accessible_immutable, RAW_accessible_mutable, RAW_encodable 
 			} catch let error as E {
 				return .failure(error)
 			} catch {
-				fatalError("unexpected error type in RAW_access_mutable for Array: \(error)")
+				fatalError("unexpected error type in RAW_access_mutable for Array")
 			}
 		}
 		return try result.get()
@@ -23,7 +23,7 @@ extension Array:RAW_accessible_immutable, RAW_accessible_mutable, RAW_encodable 
 			} catch let error as E {
 				return .failure(error)
 			} catch {
-				fatalError("unexpected error type in RAW_access_immutable for Array: \(error)")
+				fatalError("unexpected error type in RAW_access_immutable for Array")
 			}
 		}
 		return try result.get()
