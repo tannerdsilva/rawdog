@@ -1,3 +1,25 @@
+# 22.2.0
+
+- `RAW_p256` added as a published product: ecdsa signature verification over NIST P-256 (secp256r1).
+
+	- `RAW_p256.PublicKey` is a 64-byte `RAW_staticbuff` holding the affine `(x, y)` coordinate pair. both wire encodings are first-class: `init?(uncompressed:)` takes the 65-byte form (leading `0x04`) and `init?(compressed:)` takes the 33-byte form (leading `0x02`/`0x03`, decompressed on construction), with `uncompressed` and `compressed` rendering either form. construction validates that the point is on the curve, so an off-curve key cannot be represented by the type.
+
+	- `RAW_p256.Signature` is a 64-byte `RAW_staticbuff` holding the raw `(r, s)` pair.
+
+	- `verify(signature:publicKey:message:)` hashes with SHA-256 and verifies. `verify(signature:publicKey:digest:)` verifies a precomputed digest and accepts both `UnsafeBufferPointer<UInt8>` and `RAW_sha256.Hash`, so a caller streaming a message through the existing hasher never buffers it.
+
+- `__crawdog_p256` added as the backing c target. it carries the p-256 curve arithmetic, the 31-bit modular integer layer, and the ecdsa verification routine from the [p256 reference](https://github.com/oreparaz/p256), itself a minimization of BearSSL.
+
+	- the reference's bundled SHA-256 is not carried. the target depends on the existing `__crawdog_sha256`, so the package keeps one hash implementation rather than two.
+	- the unused BearSSL translation units (aes, rsa, x509, ssl, pem, hmac, prf, drbg, gcm, ccm, eax, multihash) and the p-384/p-521 dispatch arms are not carried. exactly three prefixed symbols are exported: `__crawdog_p256_decode_public_key`, `__crawdog_p256_verify`, and `__crawdog_p256_verify_digest`.
+	- the reference is verification-only. this release does not add p-256 key generation or signing.
+
+- verification is covered by the NIST CAVP `[P-256,SHA-256]` vector set (3 positive and 12 negative cases) plus signatures cross-checked against openssl over an empty message and a 1000-byte message, compressed-point round-trips for every vector, and malformed-encoding rejection at both the c and Swift boundaries.
+
+- `Sources/RAW_p256/RAW_p256.docc` documents the new module: a landing page curating the full public surface plus a `Verification` article covering the two entry points, the public key encodings, and failure semantics. the catalog converts with `--warnings-as-errors` and curates 100% of the module's symbols; the undocumented remainder is `@RAW_staticbuff`-generated members, documented with the protocol in `RAW`. the README's documentation section now carries the direct `xcrun docc` build commands for both catalogs.
+
+- additive release: no existing symbol changed.
+
 # 22.1.0
 
 - WebAssembly (WASI) support. Every product now builds for `wasm32-unknown-wasip1` under both the full and embedded Swift SDKs. This is purely additive: no API changes, and no change to the declared platforms, tools version, or dependency ranges.

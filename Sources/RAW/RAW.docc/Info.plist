@@ -11,9 +11,9 @@
 	<key>CFBundlePackageType</key>
 	<string>DCM</string>
 	<key>CFBundleShortVersionString</key>
-	<string>22.0.0</string>
+	<string>22.2.0</string>
 	<key>CFBundleVersion</key>
-	<string>22.0.0</string>
+	<string>22.2.0</string>
 	<key>CDDefaultCodeListingLanguage</key>
 	<string>swift</string>
 </dict>
