@@ -81,6 +81,9 @@ let package = Package(
 			name:"RAW_hybridkem",
 			targets: ["RAW_hybridkem"]),
 		.library(
+			name:"RAW_mldsa87",
+			targets: ["RAW_mldsa87"]),
+		.library(
 			name:"RAW_hmac",
 			targets:["RAW_hmac"]),
 		.library(
@@ -121,6 +124,7 @@ let package = Package(
 		.target(name:"RAW_argon2", dependencies:["RAW", "__crawdog_argon2"]),
 		.target(name:"RAW_mlkem1024", dependencies:["RAW", "__crawdog_mlkem1024"]),
 		.target(name:"RAW_hybridkem", dependencies:["RAW", "RAW_dh25519", "RAW_mlkem1024", "RAW_kdf", "RAW_sha256"]),
+		.target(name:"RAW_mldsa87", dependencies:["RAW", "__crawdog_mldsa87"]),
 		.target(name:"RAW_hmac", dependencies: ["RAW"]),
 		.target(name:"RAW_kdf", dependencies: ["RAW_hmac", "RAW"]),
 		.target(name:"RAW_md5", dependencies:["RAW", "__crawdog_md5"]),
@@ -141,6 +145,10 @@ let package = Package(
 		// c implementations
 		.target(
 			name:"__crawdog_mlkem1024",
+			publicHeadersPath:"include"
+		),
+		.target(
+			name:"__crawdog_mldsa87",
 			publicHeadersPath:"include"
 		),
 		.target(
@@ -293,6 +301,6 @@ let package = Package(
 		),
 		
 		// tests for raw and c targets
-		.testTarget(name:"FullTestHarness", dependencies:["RAW_md5", "RAW_kdf", "__crawdog_hkdf-tests", "__crawdog_xchachapoly", "RAW_xchachapoly", "__crawdog_hchacha20-tests", "__crawdog_argon2-tests", "__crawdog_argon2", "RAW", "RAW_base64", "RAW_macros", "RAW_blake2", "RAW_hex", "CRAW_base64", "RAW_chachapoly", "__crawdog_crypt_blowfish-tests", "__crawdog_chachapoly-tests", "__crawdog_hashing-tests", "__crawdog_curve25519-tests", "RAW_hmac", "RAW_sha1", "RAW_sha256", "RAW_sha512", "RAW_mnemonic", "RAW_kyber", "RAW_dilithium", "RAW_mlkem1024", "RAW_hybridkem"], resources:[.process("blake2-kat.json")], swiftSettings:[.define("ED25519_TEST"), .define("TEST")])
+		.testTarget(name:"FullTestHarness", dependencies:["RAW_md5", "RAW_kdf", "__crawdog_hkdf-tests", "__crawdog_xchachapoly", "RAW_xchachapoly", "__crawdog_hchacha20-tests", "__crawdog_argon2-tests", "__crawdog_argon2", "RAW", "RAW_base64", "RAW_macros", "RAW_blake2", "RAW_hex", "CRAW_base64", "RAW_chachapoly", "__crawdog_crypt_blowfish-tests", "__crawdog_chachapoly-tests", "__crawdog_hashing-tests", "__crawdog_curve25519-tests", "RAW_hmac", "RAW_sha1", "RAW_sha256", "RAW_sha512", "RAW_mnemonic", "RAW_kyber", "RAW_dilithium", "RAW_mlkem1024", "RAW_hybridkem", "RAW_mldsa87"], resources:[.process("blake2-kat.json"), .process("mldsa87-kat.json")], swiftSettings:[.define("ED25519_TEST"), .define("TEST")])
 	]
 )
